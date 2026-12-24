@@ -1,11 +1,15 @@
 # PowerShell admin toolkit
 
+[![Tests](https://github.com/JramirezIT/powershell-admin-toolkit/actions/workflows/tests.yml/badge.svg)](https://github.com/JramirezIT/powershell-admin-toolkit/actions/workflows/tests.yml)
+
 PowerShell scripts for everyday Microsoft 365, Entra ID and Active Directory work. They are cleaned-up, general versions of scripts I have used as a systems engineer. Every name, domain and ID here is a placeholder.
 
 ## Scripts
 
 | Script | What it does |
 |---|---|
+| [`Set-ADUserUpnDomain`](ActiveDirectory/Set-ADUserUpnDomain.ps1) | Moves every AD user's sign-in name to a new company domain |
+| [`Set-EntraUserUpnDomain`](EntraID/Set-EntraUserUpnDomain.ps1) | Does the same for cloud-only Entra ID users |
 | [`Copy-EntraGroupMembership`](EntraID/Copy-EntraGroupMembership.ps1) | Gives a new hire the same Entra ID groups as a teammate |
 | [`Add-EnterpriseAppUser`](EntraID/Add-EnterpriseAppUser.ps1) | Assigns a CSV list of users to an enterprise app |
 | [`Remove-RetiredADComputer`](ActiveDirectory/Remove-RetiredADComputer.ps1) | Removes retired PCs from AD and skips any seen recently |
@@ -18,6 +22,7 @@ PowerShell scripts for everyday Microsoft 365, Entra ID and Active Directory wor
 - **Preview first.** Every script that changes something supports `-WhatIf`.
 - **Safe to run twice.** Work that is already done is reported and skipped.
 - **One result per item.** Output is objects, so you can pipe it to `Export-Csv` and keep a record.
+- **Tested on every change.** GitHub runs the [tests](tests/Toolkit.Tests.ps1) and a code quality check each time.
 - **No secrets.** Sign-in is interactive through Microsoft Graph or Exchange Online.
 
 ## Example

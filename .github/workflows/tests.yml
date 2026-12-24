@@ -1,0 +1,18 @@
+name: Tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check script quality
+        shell: pwsh
+        run: |
+          $found = Get-ChildItem -Recurse -Filter *.ps1 -Exclude *.Tests.ps1 | Invoke-ScriptAnalyzer -Severity Warning, Error
+          $found | Format-Table -AutoSize
+          if ($found) { exit 1 }
+      - name: Run tests
+        shell: pwsh
+        run: Invoke-Pester ./tests -Output Detailed -CI
