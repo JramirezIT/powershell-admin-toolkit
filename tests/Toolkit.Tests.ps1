@@ -178,3 +178,31 @@ Describe 'Remove-RetiredADComputer' {
         Should -Invoke Remove-ADObject -Times 1 -Exactly -ParameterFilter { $Identity -eq 'CN=OLD' }
     }
 }
+
+Describe 'Register-AutopilotDevice' {
+    BeforeAll {
+        function Connect-MgGraph { param($Scopes, $TenantId, $ClientId, $CertificateThumbprint, [switch]$NoWelcome) }
+        function Invoke-MgGraphRequest { param($Method, $Uri, $Body, $ContentType) }
+        $script = Get-Script 'Endpoint/Register-AutopilotDevice.ps1'
+        'SerialNumber,HardwareHash', 'GOOD,aGFzaA==', 'BAD,aGFzaA==', 'EMPTY,' | Set-Content "$TestDrive/pcs.csv"
+        Mock Start-Sleep { }
+        Mock Invoke-MgGraphRequest { @{ id = ($Body | ConvertFrom-Json).serialNumber } } -ParameterFilter { $Method -eq 'POST' }
+        Mock Invoke-MgGraphRequest {
+            if ($Uri -like '*/GOOD') { @{ state = @{ deviceImportStatus = 'complete' } } }
+            else { @{ state = @{ deviceImportStatus = 'error'; deviceErrorCode = 806; deviceErrorName = 'ZtdDeviceAlreadyAssigned' } } }
+        } -ParameterFilter { $Method -eq 'GET' }
+    }
+
+    It 'reports the real result for each PC' {
+        $result = & $script -CsvPath "$TestDrive/pcs.csv" -GroupTag Sales
+        $result.Result | Should -Be 'Registered', 'Failed: ZtdDeviceAlreadyAssigned (806)', 'Failed: no hardware hash'
+        Should -Invoke Invoke-MgGraphRequest -Times 2 -Exactly -ParameterFilter { $Method -eq 'POST' -and $Body -match 'Sales' }
+    }
+    It 'gives up waiting after the time limit' {
+        (& $script -CsvPath "$TestDrive/pcs.csv" -TimeoutMinutes 0).Result[0] | Should -Be 'Still importing after 0 minutes'
+    }
+    It 'registers nothing with -WhatIf' {
+        $null = & $script -CsvPath "$TestDrive/pcs.csv" -WhatIf
+        Should -Invoke Invoke-MgGraphRequest -Times 0 -Exactly
+    }
+}
