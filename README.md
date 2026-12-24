@@ -8,8 +8,8 @@ PowerShell scripts for everyday Microsoft 365, Entra ID and Active Directory wor
 
 | Script | What it does |
 |---|---|
+| [`Set-TenantPrimaryDomain`](EntraID/Set-TenantPrimaryDomain.ps1) | Moves a whole Microsoft 365 tenant from many domains to one, and keeps old addresses as aliases |
 | [`Set-ADUserUpnDomain`](ActiveDirectory/Set-ADUserUpnDomain.ps1) | Moves every AD user's sign-in name to a new company domain |
-| [`Set-EntraUserUpnDomain`](EntraID/Set-EntraUserUpnDomain.ps1) | Does the same for cloud-only Entra ID users |
 | [`Copy-EntraGroupMembership`](EntraID/Copy-EntraGroupMembership.ps1) | Gives a new hire the same Entra ID groups as a teammate |
 | [`Add-EnterpriseAppUser`](EntraID/Add-EnterpriseAppUser.ps1) | Assigns a CSV list of users to an enterprise app |
 | [`Remove-RetiredADComputer`](ActiveDirectory/Remove-RetiredADComputer.ps1) | Removes retired PCs from AD and skips any seen recently |
@@ -35,9 +35,9 @@ Each script has built-in help: `Get-Help .\EntraID\Copy-EntraGroupMembership.ps1
 
 ## Requirements
 
-- PowerShell 7, or Windows PowerShell 5.1
+- PowerShell 7, or Windows PowerShell 5.1 for everything except `Set-TenantPrimaryDomain`
 - `Microsoft.Graph` for the Entra ID scripts
-- `ExchangeOnlineManagement` for the Exchange script
+- `ExchangeOnlineManagement` for the Exchange script and `Set-TenantPrimaryDomain`
 - RSAT Active Directory module for the AD scripts
 
 Test in a lab or with `-WhatIf` before using these in production.
